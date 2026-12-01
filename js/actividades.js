@@ -109,7 +109,7 @@ function recCal(id){hideToast();const r=recs.find(x=>x.id===id);if(!r||!r.start)
   let rule;if(r.type==='week')rule='FREQ=WEEKLY;BYDAY='+(r.days||[]).map(d=>ICD[d]).join(',');
   else if(r.type==='monthday')rule='FREQ=MONTHLY;'+(r.md<=28?'BYMONTHDAY='+r.md:'BYMONTHDAY='+Array.from({length:r.md-27},(_,i)=>28+i).join(',')+';BYSETPOS=-1');
   else rule='FREQ=MONTHLY;BYDAY='+ICD[r.wd]+';BYSETPOS='+r.nth;
-  rule+=';UNTIL='+r.until.replace(/-/g,'')+'T235959';
+  if(r.until&&r.until<'9999')rule+=';UNTIL='+r.until.replace(/-/g,'')+'T235959';
   const a={id:r.id,n:r.n,t:r.start,m:recDur(r)};const ex=(r.skip||[]).filter(x=>x>=first);
   calExport([{a,k:first,rule,ex}],r.n.replace(/[^\wáéíóúñÁÉÍÓÚÑ -]/g,'').slice(0,40)||'actividad')}
 function calExport(items,fname){
@@ -121,7 +121,7 @@ function calExport(items,fname){
   L0.push('END:VCALENDAR');calDownload(L0,fname)}
 function calDownload(L,fname){
   const blob=new Blob([L.join('\r\n')],{type:'text/calendar'}),name=fname+'.ics';
-  try{const f=new File([blob],name,{type:'text/calendar'});if(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){location.href=URL.createObjectURL(f);return}}catch(e){}
+  try{const f=new File([blob],name,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})&&'ontouchend' in document){navigator.share({files:[f],title:name}).catch(()=>{});return}if(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){location.href=URL.createObjectURL(f);return}}catch(e){}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 /* ---- Aviso 30 min antes de una actividad programada ---- */
 let lastSched=0;
