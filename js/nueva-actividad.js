@@ -18,7 +18,7 @@ function newEvent(){const td=dkey(new Date()),def=planDay>td?planDay:td,n=new Da
   </div>
   <div class="evg">
     <div class="evr"><span>Repetir</span><select id="evR" onchange="evUpd()"><option value="no">Nunca</option><option value="day">Cada día</option><option value="wkday">Entre semana (L–V)</option><option value="week">Cada semana</option><option value="month">Cada mes</option><option value="custom">Personalizar…</option></select></div>
-    <div class="evr hide" id="evUr"><span>Termina la repetición</span><input type="date" id="evU" placeholder="fin de año"></div>
+    <div class="evr hide" id="evUr"><span>Termina la repetición</span><input type="date" id="evU" placeholder="sin fin"></div>
   </div>
   <div class="evg"><div class="evr"><textarea id="evNote" placeholder="Notas"></textarea></div></div>
   <button type="button" class="evbl" onclick="evToBacklog()">📥 Agregar a Backlog</button></div>`);
@@ -39,7 +39,7 @@ function evSave(){const n=$('evN').value.trim();if(!n){$('evN').focus();return}c
   let msg;
   let askId=null,askRec=null;if(r==='no'){const it={n,m,id:uid(),...(s?{t:s}:{})};plans[k]=plans[k]||[];plans[k].push(it);store('plans',plans);msg=`Agregada a ${dayName(k)}${s?' a las '+fmt12(s):''}`;if(s)askId=it.id}
   else{const d=kDate(k),wd=(d.getDay()+6)%7,yEnd=d.getFullYear()+'-12-31';
-    const rec={id:uid(),n,type:r==='month'?'monthday':'week',days:r==='day'?[0,1,2,3,4,5,6]:r==='wkday'?[0,1,2,3,4]:r==='week'?[wd]:[],md:d.getDate(),nth:1,wd,start:s||'',end:s?e:'',dur:m,from:k,until:$('evU').value||yEnd,skip:[]};
+    const rec={id:uid(),n,type:r==='month'?'monthday':'week',days:r==='day'?[0,1,2,3,4,5,6]:r==='wkday'?[0,1,2,3,4]:r==='week'?[wd]:[],md:d.getDate(),nth:1,wd,start:s||'',end:s?e:'',dur:m,from:k,until:$('evU').value||'9999-12-31',skip:[],u:Date.now()};
     recs.push(rec);store('recs',recs);msg=`🔁 ${n} se repetirá desde ${dayName(k)}`;if(s)askRec=rec.id}
   if(note){notes.unshift({id:uid(),ts:Date.now(),txt:note,act:n});store('notes',notes)}
   closeModal();setPlanDay(planDay);render();if($('s4')&&$('s4').classList.contains('on'))renderWeek();if(askRec){toast(`${esc(msg)}. 📅 ¿La agrego a tu Calendario?`,'Sí, agregar',`recCal('${askRec}')`,10000)}else if(askId){toast(`${esc(msg)}. 📅 ¿La agrego a tu Calendario?`,'Sí, agregar',`calOne('${k}','${askId}')`,10000)}else toast(esc(msg))}
