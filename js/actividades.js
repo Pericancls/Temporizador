@@ -121,7 +121,8 @@ function calExport(items,fname){
   L0.push('END:VCALENDAR');calDownload(L0,fname)}
 function calDownload(L,fname){
   const blob=new Blob([L.join('\r\n')],{type:'text/calendar'}),name=fname+'.ics';
-  try{const f=new File([blob],name,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})&&'ontouchend' in document){navigator.share({files:[f],title:name}).catch(()=>{});return}if(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){location.href=URL.createObjectURL(f);return}}catch(e){}
+  // iPhone/iPad: abrir directo la tarjeta "Agregar al Calendario" (sin archivo ni compartir)
+  if(/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(L.join('\r\n'));return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 /* ---- Aviso 30 min antes de una actividad programada ---- */
 let lastSched=0;
